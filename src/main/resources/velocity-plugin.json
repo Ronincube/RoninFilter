@@ -1,0 +1,10 @@
+{
+  "id": "roninfilter",
+  "name": "RoninFilter",
+  "version": "${version}",
+  "description": "Uygunsuz nick denetimi: apacik olanlari reddeder, supheli olanlari yetkiliye bildirir.",
+  "authors": ["Ronincube"],
+  "url": "${url}",
+  "dependencies": [],
+  "main": "net.ronincube.roninfilter.RoninFilter"
+}

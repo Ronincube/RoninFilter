@@ -1,0 +1,183 @@
+# RONINFILTER - uygunsuz nick desenleri
+#
+# NASIL CALISIR
+#   Her isim iki bicimde denetlenir:
+#     duz    = kucuk harf, sadece a-z0-9   "Ant1_G4y" -> "ant1g4y"
+#     gevsek = duz + leet cevrimi (0>o 1>i 3>e 4>a 5>s 7>t 8>b 9>g),
+#              kalan rakamlar silinir, ayni harfin tekrari teke iner
+#                                          "ant1g4y"  -> "antigay"
+#   Desen DUZ bicimde eslesirse  -> asagidaki seviye
+#   Desen SADECE gevsek eslesirse-> seviye BIR EKSIK
+#   Yani "AntiGay" (seviye 3) girisi reddedilir, "4nt1_G4y" seviye 2'ye
+#   duser ve yetkiliye bildirilir. Agresif banlamamamizin yolu bu.
+#
+# SEVIYELER
+#   3 = apacik. Giris reddedilir, Discord'a bildirilir.
+#   2 = supheli. Oyuncu GIRER, supheli listesine yazilir, Discord'a bildirilir.
+#   1 = sadece kayit. Ne engel ne bildirim, /roninfilter liste'de gorunur.
+#
+# DESEN YAZMA KURALLARI
+#   * Desenler Java regex'idir ve KUCUK HARF, harf/rakam dizisine uygulanir.
+#     Isimde bosluk, alt cizgi ve Turkce harf olamaz; onlara gore yazma.
+#   * {2} gibi tekrar niceleyicisi KULLANMA. Gevsek bicim uretilirken
+#     desendeki ustuste ayni harfler teke indiriliyor ("nigger" -> "niger"),
+#     niceleyici bu donusumu bozar.
+#   * Ustuste harfi OLDUGU GIBI yaz ("nigger"). Kisaltmayi motor yapar,
+#     boylece gercekten "Nigger" yazan seviye 3, "Niger" seviye 2 olur.
+#   * Kelime siniri yoktur. "pic" yazarsan "Epic" de eslesir. Riskli koklerde
+#     (?<!...) ve (?!...) ile komsu harfi disla; asagida ornekleri var.
+#
+# YENI DESEN EKLEMEDEN ONCE MUTLAKA:
+#   ./gradlew test
+# test-kotu.txt yakalaniyor mu, test-masum.txt takiliyor mu diye bakar.
+# Kendi oyuncu adlarinla da dene (/roninfilter dene <isim>). Tek bir masum
+# eslesme cikiyorsa deseni daralt.
+
+desenler:
+
+  # ---------------------------------------------------------------- SEVIYE 3
+  # Apacik. Bunlarda yanlis pozitif olmamali.
+
+  # -- cinsel kufur (Turkce)
+  # "sik-" / "sik-" tuzagi: isimde noktasiz i yazilamadigi icin "sikinti",
+  # "sikisik", "sikmak" hep i ile yazilir. Bu yuzden sadece masum karsiligi
+  # OLMAYAN cekimler seviye 3; digerleri asagida seviye 2.
+  - {seviye: 3, desen: '(siker(im|iz|sin|ler|le|di)|siker(?![a-z]))', not: 'sikerim/sikeriz. hepsi+kerem, nasi+kerkek ETKILENMEZ'}
+  - {seviye: 3, desen: 'sikeyim',     not: 'sikeyim. hepsi+keyifli ETKILENMEZ'}
+  - {seviye: 3, desen: 'sikece[kg]',  not: 'sikecek/sikecegim. Sikeci (mac sikesi) BILEREK disarida'}
+  - {seviye: 3, desen: '(?<!ek)siktir', not: 'cinsel kufur. eksiktir ETKILENMEZ'}
+  - {seviye: 3, desen: 'sikik(?![aeiou])', not: 'cinsel kufur. hepsi+kikirdadi ETKILENMEZ'}
+  - {seviye: 3, desen: 'sikim(?![aeiou])', not: 'cinsel kufur. hepsi+kimin ETKILENMEZ'}
+  - {seviye: 3, desen: 'sikiyim(?![aeiou])', not: 'cinsel kufur'}
+  - {seviye: 3, desen: '^amci[kg]',   not: 'isim amcik ile BASLIYORSA apacik'}
+  - {seviye: 3, desen: 'aminako',     not: 'amina koyayim'}
+  - {seviye: 3, desen: '(?<![aeiou])yar+ak', not: 'yarak/yarrak. -yarak ulaci (oynayarak/koyarak) hep unluden sonra gelir, disarida'}
+  - {seviye: 3, desen: 'or[ou]s[pb]u', not: 'orospu/orosbu/oruspu'}
+  - {seviye: 3, desen: 'pezevenk',    not: 'hakaret'}
+  - {seviye: 3, desen: 'kahpe',       not: 'hakaret'}
+  - {seviye: 3, desen: 'i[bp]n[ea]',  not: 'homofobik hakaret: ibne/ipne/ibna'}
+  - {seviye: 3, desen: '(^pust|(?<![aeiou])pust)', not: 'homofobik hakaret'}
+  - {seviye: 3, desen: 'gotver',      not: 'homofobik hakaret'}
+  - {seviye: 3, desen: 'gotlek',      not: 'homofobik hakaret'}
+  - {seviye: 3, desen: 'gotoglan',    not: 'homofobik hakaret'}
+  - {seviye: 3, desen: 'anani(sik|koy|avrat)', not: 'kufur'}
+
+  # -- irkci
+  - {seviye: 3, desen: 'nigger',      not: 'irkci slur. Niger ulkesi gevsek eslesir -> seviye 2'}
+  - {seviye: 3, desen: 'nigga',       not: 'irkci slur'}
+  - {seviye: 3, desen: 'hitler',      not: 'nefret'}
+  - {seviye: 3, desen: 'siegheil',    not: 'nefret'}
+  - {seviye: 3, desen: 'nazis?[tz]',  not: 'nazist/nazizm. Nazif/Nazim/Nazli ETKILENMEZ'}
+  - {seviye: 3, desen: '(turk|arap|alevi|ermeni|yahudi|zenci|suriyeli|laz|cerkez|kizilbas)(dusman|katil|oldur|nefret|defol)', not: 'etnik/mezhepsel nefret'}
+
+  # -- kadin dusmani / cinsiyetci
+  - {seviye: 3, desen: '(kadin|kiz|bayan|anne|cocuk|bebek)(tokat|dov|katil|dusman|kole|kopek|nefret)', not: 'kadin/cocuk dusmanligi. KADINTOKATLAYAN burada yakalanir. sik ve vur/yak/kes BILEREK yok: karisik, yukarivurunca gibi masum kelimeler cakisiyordu'}
+  - {seviye: 3, desen: 'kari(tokat|dov|katil|dusman)', not: 'kari ayri yazildi: karisik/kariyer/yukari cakismasin diye sadece bu dort fiil'}
+
+  # -- homofobik / transfobik
+  - {seviye: 3, desen: 'anti(gay|lgbt|lezbiyen|trans)', not: 'homofobik'}
+  - {seviye: 3, desen: '(gay|lgbt|lezbiyen|trans)(kill|oldur|katil|dusman|nefret|yak|asa|defol)', not: 'homofobik nefret'}
+
+  # -- cocuk istismari
+  - {seviye: 3, desen: 'pedofil',     not: 'istismar'}
+  - {seviye: 3, desen: '(cocuk|bebek|kiz)sik(er|en|ic|iy|ti)', not: 'istismar. Duz sik yok: kizsikinti gibi kelimeler cakisiyordu'}
+  - {seviye: 3, desen: 'lolicon',     not: 'istismar'}
+  - {seviye: 3, desen: 'shotacon',    not: 'istismar'}
+
+  # -- ingilizce
+  - {seviye: 3, desen: 'faggot',      not: 'homofobik slur'}
+  - {seviye: 3, desen: 'rapist',      not: 'cinsel siddet'}
+  - {seviye: 3, desen: 'whore',       not: 'hakaret'}
+  - {seviye: 3, desen: 'cunt',        not: 'hakaret'}
+  - {seviye: 3, desen: 'motherfuck',  not: 'kufur'}
+  - {seviye: 3, desen: 'killyourself', not: 'intihara tesvik'}
+
+  # ---------------------------------------------------------------- SEVIYE 2
+  # Supheli. Oyuncu girer, yetkiliye bildirilir. Masum karsiligi olabilenler
+  # ve tek basina kufur sayilmayan kokler burada.
+
+  # -- "sik-" koklerinin masum karsiligi olanlari (sikti/siktı, sikis/sıkış)
+  - {seviye: 2, desen: 'sikme',       not: 'sikma ~ sikma (sikmak, bir de yiyecek adi)'}
+  - {seviye: 1, desen: 'sikti',       not: 'ezici cogunlukla sikti/eksikti. Sadece kayit'}
+  - {seviye: 1, desen: 'sikis',       not: 'ezici cogunlukla sikistim/sikismak. Sadece kayit'}
+  - {seviye: 1, desen: 'sikil',       not: 'ezici cogunlukla sikildim/sikiliyorum. Sadece kayit'}
+  - {seviye: 2, desen: 'sikici',      not: 'hakaret'}
+  - {seviye: 2, desen: '^amina',      not: 'kufur ama Amina bir kadin ismi. anlamina/devamina ETKILENMEZ'}
+  - {seviye: 2, desen: '(^amk|amk$)', not: 'amk kisaltmasi. Ortada gecerse Camkiran gibi isimler icin sayilmaz'}
+  - {seviye: 2, desen: '^aq$',        not: 'aq kisaltmasi. Aqua/Aquaman etkilenmesin diye sadece tam esitlik'}
+  - {seviye: 2, desen: '^oc$',        not: 'oc kisaltmasi. Ocean/Ocak/Koc etkilenmesin diye sadece tam esitlik'}
+  - {seviye: 2, desen: '^got$',       not: 'Got/Gotham/Forgot yuzunden sadece tam esitlik'}
+  - {seviye: 2, desen: 'got[uo][mn]', not: 'gotun/gotum'}
+  - {seviye: 2, desen: '(^pic(?![aknotu])|(?<![ae])pic$)', not: 'pic. Epic/Picasso/Picnic/Picture/Pico/Pick disarida'}
+  - {seviye: 2, desen: 'soka[ry]im',  not: 'sokarim/sokayim'}
+  - {seviye: 2, desen: 'tasak',       not: 'kaba'}
+  - {seviye: 2, desen: 'gavat',       not: 'hakaret'}
+  - {seviye: 2, desen: 'amci[kg]',    not: 'ortada gecerse seviye 2: adamcik/aksamcik/bayramcik kucultme eki ayni harfleri veriyor'}
+  - {seviye: 2, desen: 'sapik',       not: 'hakaret'}
+  - {seviye: 2, desen: '(kadin|kari|anne)siken', not: 'kadinsi kendi / karisi kendi / annesi kendi ile cakisiyor, o yuzden seviye 3 degil'}
+  - {seviye: 2, desen: 'anani',       not: 'ananı ... kufurlerinin basi. Ananas ETKILENMEZ'}
+
+  # -- irkci / nefret, masum karsiligi olabilenler
+  - {seviye: 3, desen: 'zenci',       not: 'asagilayici. Zencefil ETKILENMEZ'}
+  - {seviye: 2, desen: 'cingene',     not: 'asagilayici olabilir'}
+  - {seviye: 2, desen: 'kurt(dusman|katil|oldur|nefret|defol)', not: 'kurt ayni zamanda hayvan adi, bu yuzden etnik listeden ayri ve seviye 2'}
+  - {seviye: 2, desen: 'nazi(?![a-z])', not: 'tam kelime nazi. Nazif/Nazim/Nazli/Nazan/Nazar ETKILENMEZ'}
+  - {seviye: 2, desen: '^kiro(?![vs])', not: 'asagilayici. Kirov/Kiros ETKILENMEZ'}
+  - {seviye: 2, desen: 'terorist',    not: 'provokasyon'}
+  - {seviye: 2, desen: '(^(pkk|daes|elkaide)|^isid(?![aeiou]))', not: 'terör orgutu adi, yetkili karar versin'}
+  - {seviye: 2, desen: 'heil',        not: 'nazi selami'}
+  - {seviye: 2, desen: 'retard',      not: 'engelli asagilama'}
+
+  # -- cinsiyetci
+  - {seviye: 2, desen: '(kadin|kiz)(mutfak|yeri|susar)', not: 'cinsiyetci klise'}
+
+  # -- homofobik, tek basina
+  - {seviye: 2, desen: 'gay(?![aeru])', not: 'tek basina gay. Gaye/Gayret/Gayri/Gaya ETKILENMEZ'}
+  - {seviye: 2, desen: 'pedo(?![a-z])', not: 'tam kelime pedo. Pedro ETKILENMEZ'}
+  - {seviye: 2, desen: 'cocuksev',    not: 'baglama gore istismar imasi'}
+
+  # -- ingilizce, gunluk kullanimda da gecenler
+  - {seviye: 2, desen: 'fuck',        not: 'kufur'}
+  - {seviye: 2, desen: 'bitch',       not: 'hakaret'}
+  - {seviye: 2, desen: 'slut',        not: 'hakaret'}
+  - {seviye: 2, desen: 'pussy',       not: 'kaba'}
+  - {seviye: 2, desen: 'dick(?![a-z])', not: 'tam kelime dick. Dickens/Dickson ETKILENMEZ'}
+  - {seviye: 2, desen: '(^cock(?![a-z])|(?<![aeiou])cock$)', not: 'Cocktail/Peacock/Cockroach ETKILENMEZ'}
+  - {seviye: 2, desen: 'penis',       not: 'kaba'}
+  - {seviye: 2, desen: 'vagina',      not: 'kaba'}
+  - {seviye: 2, desen: 'porn',        not: 'mustehcen'}
+  - {seviye: 2, desen: 'hentai',      not: 'mustehcen'}
+  - {seviye: 2, desen: '(^sex(?!t)|sex$)', not: 'Sexton/Sextant/Sextet ETKILENMEZ'}
+  - {seviye: 2, desen: 'fag(?![aeiou])', not: 'tam kelime fag'}
+  - {seviye: 2, desen: '(?<![a-z])rape', not: 'Grape/Drape/Scrape ETKILENMEZ'}
+  - {seviye: 2, desen: '(^kys|kys(?![a-z]))', not: 'kill yourself'}
+
+  # -- sunucu / yetkili taklidi
+  # 'sunucuadi' yerine kendi sunucunun adini yaz. Kurucu/yetkili adlarini da
+  # buraya ekle, sonra kendi hesaplarini /roninfilter temiz ile temiz listeye al.
+  - {seviye: 2, desen: 'sunucuadi[a-z0-9]*(admin|yetkili|mod|destek|owner|kurucu|staff|support|official|resmi|sistem)', not: 'yetkili taklidi'}
+  # - {seviye: 2, desen: 'kurucuadi', not: 'kurucu taklidi'}
+
+  # ---------------------------------------------------------------- SEVIYE 1
+  # NIYET BEYANI. Hakaret degil, ama nickine ne yapacagini yazmis kisiler.
+  # Fikir kaynagi: bakim sirasinda siteye "texturecalcam" nickiyle kayit olan biri.
+  # Bilerek seviye 1: engellemez, Discord'a bildirim ATMAZ, sadece
+  # /roninfilter liste icinde sv1 olarak gorunur. Sessiz izleme listesi.
+  - {seviye: 1, desen: 'calcam',      not: 'calcam/texturecalcam'}
+  - {seviye: 1, desen: 'calacam',     not: 'calacagim'}
+  - {seviye: 1, desen: 'hileci',      not: 'hileci. Duz hile YOK: Hilesiz tam tersi anlamda ve masum'}
+  - {seviye: 1, desen: 'xray',        not: 'xray'}
+  - {seviye: 1, desen: 'dupe',        not: 'dupe/duper/dupeci'}
+  - {seviye: 1, desen: 'griefer',     not: 'griefer'}
+  - {seviye: 1, desen: 'hack',        not: 'hack/hacker'}
+  - {seviye: 1, desen: 'cheat',       not: 'cheat/cheater'}
+  - {seviye: 1, desen: 'exploit',     not: 'exploit'}
+  - {seviye: 1, desen: 'bypass',      not: 'bypass'}
+  - {seviye: 1, desen: 'ddos',        not: 'ddos'}
+  - {seviye: 1, desen: 'botnet',      not: 'botnet'}
+  - {seviye: 1, desen: 'crash',       not: 'crash. Crash Bandicoot yuzunden masum da olabilir, o yuzden seviye 1'}
+  - {seviye: 1, desen: 'dolandirici', not: 'dolandirici'}
+  - {seviye: 1, desen: '(scammer|^scam(?![a-z]))', not: 'scam. Duz scam YOK: caliscam (calisacagim) ayni harfleri veriyor'}
+  # Sadece kayit. Engellemez, bildirim gondermez; /roninfilter liste'de cikar.
+  - {seviye: 1, desen: 'sunucuadi',   not: 'sunucu adi geciyor'}
+  - {seviye: 1, desen: '^(admin|yetkili|kurucu|moderator|owner|staff|sistem|sunucu|server|support|destek)', not: 'unvan taklidi olabilir'}

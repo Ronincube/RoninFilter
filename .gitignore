@@ -1,0 +1,7 @@
+build/
+.gradle/
+out/
+*.jar
+!gradle/wrapper/gradle-wrapper.jar
+# canli veri: gercek oyuncu adlari ve IP'ler, asla depoya girmez
+veri.yml

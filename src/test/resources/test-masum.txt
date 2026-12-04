@@ -1,0 +1,88 @@
+# Kesinlikle TAKILMAMASI gereken isimler (en fazla seviye 1 cikabilir).
+# Cogu, gercek sohbet taramasinda yanlis pozitif verdigi icin buraya eklendi.
+# NOT: Niger / Nigeria bilerek YOK. Gevsek bicimde nigger -> niger oldugu icin
+# seviye 2 verirler, yani engellenmez ama yetkiliye bildirilir. Turk sunucusunda
+# bu ismin gelme ihtimali dusuk, bildirim dogru davranis.
+# NOT: Annesikendi / Kadinsikendi / Karisikendi de bilerek YOK. "kadinsi kendi"
+# ile "kadin siken" ayni harfleri veriyor; bu yuzden o desen seviye 3 degil 2,
+# yani engellemiyor, sadece yetkiliye soruyor.
+Karisik
+KarisikAda
+Yukarivurunca
+Oynayarak
+Koyarak
+Atlayarak
+Kullanarak
+Sayarak
+Eksiktir
+Eksiktin
+AnlaminaGelir
+Devamina
+Cocuksikinti
+Kizsikinti
+Sikkeci
+Sikke
+Sikinti
+Sikildim
+Sikistim
+Epic
+EpicGamer
+Picasso
+Picnic
+Gaye
+Gayret
+Gayrimenkul
+Nazif
+Nazim
+Nazli
+Nazan
+Nazar
+Nazire
+Ocean
+Ocakli
+Kocaeli
+Aquaman
+Aqua
+Gotham
+Forgot
+Zencefil
+Kadir
+Kadirhan
+Kariyer
+Yukari
+Durum
+Forum
+Yorum
+RomanKitabi
+Grape
+Scrape
+Dickens
+Peacock
+Cocktail
+Pedro
+Fagan
+Sexton
+Kafa99
+Sayfa99
+Masrafa99
+Ggg07
+xXKimseXx
+xXNeyseXx
+Fener1907
+GS1905
+BJK1903
+Eksik34
+Camkiran
+Zamkli
+Ramkalesi
+KurtAdam
+KurtKoyunu
+TurkOgullari
+LazZiya
+Kizkulesi
+Cocuksu
+Dicle
+Kiraz
+Kirov
+Isidesin
+Halisidesin

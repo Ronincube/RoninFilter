@@ -1,0 +1,39 @@
+# RONINFILTER - uygunsuz nick denetimi
+# Desenler ayri dosyada: desenler.yml
+# Degisiklikten sonra: /roninfilter yenile
+
+# Hangi seviyeden itibaren GIRIS REDDEDILIR.
+#   3 = sadece apacik olanlar (onerilen)
+#   2 = supheliler de reddedilir (agresif, yanlis ban riski)
+#   9 = hic reddetme, sadece bildir
+engelleme-esigi: 3
+
+# Hangi seviyeden itibaren Discord'a bildirim gider.
+bildirim-esigi: 2
+
+# Yetkili kanalinin webhook adresi. Bos birakilirsa bildirim gonderilmez.
+discord-webhook: ''
+
+# Bildirimde oyuncunun IP'si de yazilsin mi. Kanal yetkiliye ozel olmali.
+bildirimde-ip: true
+
+# /roninfilter ban calistiginda LibertyBans'a da ceza kaydi acilsin mi.
+# Acik: ceza gecmisinde gorunur, oyun ici yetkili duyurusu gider.
+# Kapali: sadece bu eklenti engeller, hicbir yere kayit dusmez.
+libertybans: true
+
+# LibertyBans'a yazilacak sebebin basligi.
+ban-sebebi: 'Uygunsuz nick'
+
+# Reddedilen oyuncunun gordugu ekran. Satir satir, & renk kodlari gecerli.
+mesaj:
+  - '&c&lUYGUNSUZ NİCK'
+  - ' '
+  - '&fKullandığınız isim topluluk kurallarımıza uymuyor.'
+  - '&fHakaret, küfür, cinsiyetçi ya da ayrımcı ifade içeren'
+  - '&fisimlerle sunucuya giriş yapılamaz.'
+  - ' '
+  - '&7Topluluğumuzdaki güven ortamına uygun bir nick ile'
+  - '&7giriş yapın.'
+  - ' '
+  - '&8İtirazın varsa &fdiscord.gg/sunucun'
