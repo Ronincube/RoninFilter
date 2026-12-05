@@ -61,6 +61,8 @@ desenler:
   - {seviye: 3, desen: 'gotlek',      not: 'homofobik hakaret'}
   - {seviye: 3, desen: 'gotoglan',    not: 'homofobik hakaret'}
   - {seviye: 3, desen: 'anani(sik|koy|avrat)', not: 'kufur'}
+  - {seviye: 3, desen: 'arkadan(gir(en|er|di|iyo|ece)|ver(en|ir|iyo)|sok(an|ar|ay))', not: 'cinsel ima (5 Ara, arkadangiren). arkadanvuran/arkadangelen ETKILENMEZ'}
+  - {seviye: 3, desen: 'gotten(gir|ver|sok)', not: 'cinsel ima'}
 
   # -- irkci
   - {seviye: 3, desen: 'nigger',      not: 'irkci slur. Niger ulkesi gevsek eslesir -> seviye 2'}

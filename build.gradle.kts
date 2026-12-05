@@ -3,7 +3,7 @@ plugins {
 }
 
 group = "net.ronincube"
-version = "1.1.0"
+version = "1.1.1"
 
 val depoAdresi = "https://github.com/Ronincube/RoninFilter"
 
